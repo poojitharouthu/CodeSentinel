@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ f.title }} · CodeSentinel{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{{ url_for('findings_explorer', scan_id=scan.id) }}"><i class="bi bi-arrow-left"></i> Back to findings</a>
+    <h1 class="page-title mt-2">{{ f.title }}</h1>
+    <p class="page-sub">{{ scan.project_name }} · Scan #{{ scan.id }}</p>
+  </div>
+  <div class="head-actions">
+    <span class="sev sev-{{ f.severity }}">{{ f.severity }}</span>
+    <span class="pill pill-neutral">Confidence: {{ f.confidence }}</span>
+    {% if f.cwe_id %}
+      <a class="pill pill-bad text-decoration-none" target="_blank" rel="noopener"
+         href="https://cwe.mitre.org/data/definitions/{{ f.cwe_id.replace('CWE-', '') }}.html">{{ f.cwe_id }} ↗</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card-soft">
+  <div class="info-grid">
+    <div class="info-box"><div class="k">File</div><div class="v"><code>{{ f.file_path }}</code></div></div>
+    <div class="info-box"><div class="k">Line</div><div class="v">{{ f.line_number }}</div></div>
+    <div class="info-box"><div class="k">Found by</div><div class="v">{{ f.scanner }}</div></div>
+    <div class="info-box"><div class="k">Confidence</div><div class="v">{{ f.confidence }}</div></div>
+  </div>
+
+  {% if f.snippet %}
+    <div class="row-label">Code</div>
+    <pre class="snippet">{{ f.line_number }} | {{ f.snippet }}</pre>
+  {% endif %}
+
+  <div class="callout callout-info"><h6><i class="bi bi-search me-1"></i> What was found</h6><p class="mb-0">{{ f.description }}</p></div>
+  <div class="callout callout-impact"><h6><i class="bi bi-exclamation-octagon me-1"></i> Potential impact</h6><p class="mb-0">{{ f.impact }}</p></div>
+  <div class="callout callout-fix"><h6><i class="bi bi-check2-circle me-1"></i> How to fix it</h6><p class="mb-0">{{ f.recommendation }}</p></div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}CodeSentinel · New scan{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Welcome back 👋</h1>
+    <p class="page-sub">Upload a Python project and get a security report in seconds. Your code is never executed.</p>
+  </div>
+</div>
+
+{% set n_scans = scans|length %}
+{% if scans %}
+  {% set avg_score = ((scans|sum(attribute='security_score')) / n_scans)|round|int %}
+  {% set all_findings = scans|sum(attribute='total_findings') %}
+{% else %}
+  {% set avg_score = 0 %}
+  {% set all_findings = 0 %}
+{% endif %}
+
+<div class="ring mb-3"><div class="row g-2">
+  <div class="col-md-4"><div class="card-soft stat-card">
+    <div class="stat-top"><span class="stat-icon"><i class="bi bi-clock-history"></i></span><span class="stat-title">Recent scans</span></div>
+    <div class="stat-num" data-count="{{ n_scans }}">{{ n_scans }}</div>
+    <div class="stat-foot"><span>last 20 shown</span></div>
+  </div></div>
+  <div class="col-md-4"><div class="card-soft stat-card">
+    <div class="stat-top"><span class="stat-icon"><i class="bi bi-shield-check"></i></span><span class="stat-title">Average score</span></div>
+    <div class="stat-num"><span data-count="{{ avg_score }}">{{ avg_score }}</span><small>/100</small></div>
+    <div class="stat-foot"><span>across recent scans</span></div>
+  </div></div>
+  <div class="col-md-4"><div class="card-soft stat-card">
+    <div class="stat-top"><span class="stat-icon"><i class="bi bi-search"></i></span><span class="stat-title">Findings detected</span></div>
+    <div class="stat-num" data-count="{{ all_findings }}">{{ all_findings }}</div>
+    <div class="stat-foot"><span>across recent scans</span></div>
+  </div></div>
+</div></div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-7">
+    <div class="card-soft">
+      <div class="card-head"><h5>Scan a Python project</h5><span class="pill pill-neutral">.py or .zip · max 10 MB</span></div>
+      <form id="scan-form" method="post" action="{{ url_for('start_scan') }}" enctype="multipart/form-data">
+        <input class="form-control form-control-soft mb-3" type="text" name="project_name" placeholder="Project name (optional)">
+        <div id="dropzone" class="dropzone mb-3">
+          <div class="dz-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+          <div id="file-name" class="fw-semibold mt-1">Drop a .py or .zip here, or click to browse</div>
+        </div>
+        <input id="project" class="visually-hidden" type="file" name="project" accept=".py,.zip">
+        <button id="scan-btn" class="btn btn-accent w-100 py-2" type="submit">Start security scan</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-soft">
+      <div class="card-head"><h5>What we check</h5></div>
+      <ul class="file-list">
+        <li><span><i class="bi bi-code-slash me-2 text-accent"></i>Static analysis: Bandit + custom AST rules</span></li>
+        <li><span><i class="bi bi-key me-2 text-accent"></i>Hardcoded secrets and credentials</span></li>
+        <li><span><i class="bi bi-box-seam me-2 text-accent"></i>Vulnerable dependencies (pip-audit)</span></li>
+        <li><span><i class="bi bi-file-earmark-arrow-down me-2 text-accent"></i>Reports in HTML, JSON and SARIF</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card-soft" id="history">
+  <div class="card-head"><h5>Scan history</h5></div>
+  {% if scans %}
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead><tr><th>Project</th><th>Date</th><th>Findings</th><th>Score</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for s in scans %}
+        <tr>
+          <td><a class="row-link fw-bold" href="{{ url_for('dashboard', scan_id=s.id) }}">{{ s.project_name }}</a></td>
+          <td class="text-secondary small">{{ s.scan_date.strftime('%d %b %Y, %H:%M') }}</td>
+          <td>{{ s.total_findings }}</td>
+          <td><span class="pill {{ 'pill-good' if s.security_score >= 75 else ('pill-neutral' if s.security_score >= 50 else 'pill-bad') }}">{{ s.security_score }}/100</span></td>
+          <td><span class="pill status-{{ s.scan_status }}">{{ s.scan_status }}</span></td>
+          <td class="text-end">
+            <form method="post" action="{{ url_for('delete_scan', scan_id=s.id) }}" onsubmit="return confirm('Delete this scan?')">
+              <button class="btn btn-sm btn-ghost" title="Delete scan"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-secondary mb-0">No scans yet. Upload a project above to get started.</p>
+  {% endif %}
+</div>
+{% endblock %}

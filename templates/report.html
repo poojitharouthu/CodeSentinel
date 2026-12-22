@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CodeSentinel report · {{ scan.project_name }}</title>
+<style>
+  body{font-family:Segoe UI,Arial,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#111}
+  h1{margin-bottom:.2rem} .muted{color:#555}
+  table{border-collapse:collapse;width:100%;margin:1rem 0} th,td{border:1px solid #ccc;padding:.5rem;text-align:left;vertical-align:top}
+  th{background:#f3f0ff} .sev{font-weight:700} .f{border:1px solid #ccc;border-radius:8px;padding:1rem;margin:1rem 0}
+  pre{background:#f6f6f6;padding:.6rem;border-radius:6px;white-space:pre-wrap;word-break:break-all}
+</style></head><body>
+<h1>CodeSentinel Security Report</h1>
+<p class="muted">Project: <b>{{ scan.project_name }}</b> · Scan #{{ scan.id }} · {{ scan.scan_date.strftime('%d %b %Y %H:%M') }} UTC · Status: {{ scan.scan_status }}</p>
+<p><b>Security score:</b> {{ scan.security_score }}/100 (Grade {{ grade }}) · <b>Total findings:</b> {{ scan.total_findings }}</p>
+
+<h2>Scanners</h2>
+<table><tr><th>Tool</th><th>Status</th><th>Details</th></tr>
+{% for t in tools %}<tr><td>{{ t.tool_name }}</td><td>{{ t.status }}</td><td>{{ t.error_message }}</td></tr>{% endfor %}</table>
+
+<h2>Findings</h2>
+{% for f in findings %}
+<div class="f">
+  <div><span class="sev">{{ f.severity }}</span> · confidence {{ f.confidence }}{% if f.cwe_id %} · {{ f.cwe_id }}{% endif %}</div>
+  <h3>{{ f.title }}</h3>
+  <div class="muted">{{ f.file_path }}:{{ f.line_number }} · {{ f.scanner }}</div>
+  {% if f.snippet %}<pre>{{ f.snippet }}</pre>{% endif %}
+  <p><b>Description:</b> {{ f.description }}</p>
+  <p><b>Impact:</b> {{ f.impact }}</p>
+  <p><b>Recommendation:</b> {{ f.recommendation }}</p>
+</div>
+{% else %}<p>No findings.</p>{% endfor %}
+</body></html>

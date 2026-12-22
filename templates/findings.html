@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Findings · {{ scan.project_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <a class="back-link" href="{{ url_for('dashboard', scan_id=scan.id) }}"><i class="bi bi-arrow-left"></i> Back to dashboard</a>
+    <h1 class="page-title mt-2">Findings explorer</h1>
+    <p class="page-sub">{{ scan.project_name }} · Scan #{{ scan.id }}</p>
+  </div>
+</div>
+
+<form class="card-soft mb-3" method="get">
+  <div class="row g-2 align-items-center">
+    <div class="col-md-3">
+      <select name="severity" class="form-select form-control-soft">
+        <option value="">All severities</option>
+        {% for s in severities %}<option value="{{ s }}" {{ 'selected' if s == sel_sev }}>{{ s|title }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="scanner" class="form-select form-control-soft">
+        <option value="">All scanners</option>
+        {% for s in scanners %}<option value="{{ s }}" {{ 'selected' if s == sel_scanner }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4"><input class="form-control form-control-soft" name="q" value="{{ q }}" placeholder="Search title, file, CWE..."></div>
+    <div class="col-md-2 d-grid"><button class="btn btn-ink">Filter</button></div>
+  </div>
+</form>
+
+<div class="card-soft">
+  <div class="card-head"><h5>{{ findings|length }} finding{{ '' if findings|length == 1 else 's' }}</h5></div>
+  <div class="table-responsive">
+    <table class="data-table">
+      <thead><tr><th>Severity</th><th>Finding</th><th>Location</th><th>CWE</th><th>Found by</th></tr></thead>
+      <tbody>
+      {% for f in findings %}
+        <tr>
+          <td><span class="sev sev-{{ f.severity }}">{{ f.severity }}</span></td>
+          <td><a class="row-link fw-bold" href="{{ url_for('finding_detail', finding_id=f.id) }}">{{ f.title }}</a></td>
+          <td class="small"><code>{{ f.file_path }}:{{ f.line_number }}</code></td>
+          <td class="small">{{ f.cwe_id }}</td>
+          <td class="small text-secondary">{{ f.scanner }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="text-center text-secondary py-4">No findings match these filters.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
